@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Transcribe, organize, and research historical genealogical records."
+    />
+    <title>GenAssist — Historical &amp; Genealogical Research</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              archive: {
+                ink: "#292b28",
+                paper: "#f6f4ef",
+                cream: "#ebe7dc",
+                olive: "#66745a",
+                rust: "#a65d42",
+                line: "#dedbd1",
+              },
+            },
+            fontFamily: {
+              sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+              serif: ["Georgia", "ui-serif", "serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="min-h-screen bg-archive-paper font-sans text-archive-ink">
+    <header class="border-b border-archive-line bg-[#fbfaf7]">
+      <div class="mx-auto flex max-w-[1600px] items-center gap-4 px-5 py-5 sm:px-8">
+        <div
+          class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-archive-olive text-lg text-white"
+          aria-hidden="true"
+        >
+          G
+        </div>
+        <div>
+          <p class="font-serif text-xl font-semibold tracking-tight sm:text-2xl">
+            GenAssist
+            <span class="font-sans font-normal text-archive-rust">—</span>
+            <span class="font-sans text-base font-medium text-stone-600 sm:text-lg">
+              Historical &amp; Genealogical Research AI
+            </span>
+          </p>
+          <p class="mt-1 text-xs tracking-wide text-stone-500">
+            TRANSCRIBE · CONNECT · DISCOVER
+          </p>
+        </div>
+        <span
+          class="ml-auto hidden rounded-full border border-archive-line bg-white px-3 py-1.5 text-xs text-stone-600 sm:inline-flex"
+        >
+          Private research workspace
+        </span>
+      </div>
+    </header>
+
+    <main class="mx-auto grid max-w-[1600px] gap-5 p-4 sm:p-6 lg:grid-cols-[290px_minmax(0,1fr)_340px]">
+      <aside class="space-y-5">
+        <section class="rounded-2xl border border-archive-line bg-white p-5 shadow-sm">
+          <div class="mb-4">
+            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-archive-olive">
+              Start with a record
+            </p>
+            <h1 class="mt-1 font-serif text-xl">Document upload</h1>
+          </div>
+          <form id="upload-form" class="space-y-4">
+            <label
+              for="document-file"
+              class="flex cursor-pointer flex-col items-center rounded-xl border border-dashed border-stone-300 bg-archive-paper px-4 py-6 text-center transition hover:border-archive-olive hover:bg-[#f1f0e9]"
+            >
+              <span class="mb-2 text-2xl text-archive-olive" aria-hidden="true">↑</span>
+              <span class="text-sm font-semibold">Choose a document</span>
+              <span class="mt-1 text-xs text-stone-500">JPG, PNG, WEBP or PDF</span>
+              <span id="file-name" class="mt-2 max-w-full truncate text-xs text-archive-rust"></span>
+            </label>
+            <input
+              id="document-file"
+              name="file"
+              type="file"
+              accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"
+              class="sr-only"
+              required
+            />
+            <label for="historical-context" class="block text-sm font-medium">
+              Historical context <span class="font-normal text-stone-400">optional</span>
+            </label>
+            <textarea
+              id="historical-context"
+              name="context"
+              rows="3"
+              placeholder="e.g. 1834 Grodno census, old Russian"
+              class="-mt-3 w-full resize-y rounded-xl border border-archive-line bg-white px-3 py-2.5 text-sm outline-none transition placeholder:text-stone-400 focus:border-archive-olive focus:ring-2 focus:ring-archive-olive/15"
+            ></textarea>
+            <button
+              id="analyze-button"
+              type="submit"
+              class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-archive-olive px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#536149] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <span id="upload-spinner" class="hidden h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true"></span>
+              <span id="analyze-label">Analyze document</span>
+            </button>
+            <p id="upload-status" class="hidden rounded-lg px-3 py-2 text-sm" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="rounded-2xl border border-archive-line bg-white p-5 shadow-sm">
+          <div class="mb-4 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-archive-olive">
+                Your collection
+              </p>
+              <h2 class="mt-1 font-serif text-xl">Saved archive</h2>
+            </div>
+            <span id="archive-count" class="rounded-full bg-archive-paper px-2.5 py-1 text-xs text-stone-600">0</span>
+          </div>
+          <p id="archive-empty" class="rounded-xl bg-archive-paper px-3 py-4 text-sm leading-6 text-stone-500">
+            Analyzed records will appear here.
+          </p>
+          <ul id="archive-list" class="max-h-[460px] space-y-2 overflow-y-auto" aria-label="Saved documents"></ul>
+          <p id="archive-status" class="mt-3 text-xs text-stone-500" role="status"></p>
+        </section>
+      </aside>
+
+      <section class="min-h-[560px] rounded-2xl border border-archive-line bg-white shadow-sm">
+        <div class="border-b border-archive-line px-5 py-4 sm:px-7">
+          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-archive-olive">
+            Record examination
+          </p>
+          <div class="mt-1 flex flex-wrap items-center justify-between gap-3">
+            <h2 class="font-serif text-2xl">Extraction results</h2>
+            <span id="result-document-id" class="text-xs text-stone-400"></span>
+          </div>
+        </div>
+        <div id="results-empty" class="flex min-h-[470px] flex-col items-center justify-center px-6 text-center">
+          <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-archive-paper text-2xl text-archive-olive" aria-hidden="true">⌕</div>
+          <h3 class="font-serif text-xl">Your record, carefully read</h3>
+          <p class="mt-2 max-w-sm text-sm leading-6 text-stone-500">
+            Upload a historical document or select one from your saved archive to view its transcription and extracted details.
+          </p>
+        </div>
+        <div id="results-content" class="hidden space-y-6 p-5 sm:p-7">
+          <div id="document-metadata" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"></div>
+          <div>
+            <div class="mb-3 flex items-center justify-between gap-3">
+              <h3 class="font-serif text-xl">People in this record</h3>
+              <span id="people-count" class="text-xs text-stone-500"></span>
+            </div>
+            <div id="people-list" class="grid gap-3 xl:grid-cols-2"></div>
+          </div>
+          <section class="overflow-hidden rounded-xl border border-archive-line">
+            <div class="flex border-b border-archive-line bg-archive-paper p-1" role="tablist" aria-label="Document text">
+              <button id="translation-tab" type="button" role="tab" aria-selected="true" class="rounded-lg bg-white px-3 py-2 text-sm font-medium shadow-sm">
+                English translation
+              </button>
+              <button id="transcription-tab" type="button" role="tab" aria-selected="false" class="rounded-lg px-3 py-2 text-sm font-medium text-stone-600">
+                Original transcription
+              </button>
+            </div>
+            <div id="translation-panel" role="tabpanel" class="max-h-80 overflow-y-auto whitespace-pre-wrap p-4 text-sm leading-7 text-stone-700"></div>
+            <div id="transcription-panel" role="tabpanel" dir="auto" class="hidden max-h-80 overflow-y-auto whitespace-pre-wrap p-4 text-sm leading-7 text-stone-700"></div>
+          </section>
+          <p id="archivist-notes" class="hidden rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950"></p>
+        </div>
+      </section>
+
+      <aside class="flex min-h-[560px] flex-col overflow-hidden rounded-2xl border border-archive-line bg-white shadow-sm">
+        <div class="border-b border-archive-line px-5 py-4">
+          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-archive-rust">
+            Ask your archive
+          </p>
+          <h2 class="mt-1 font-serif text-2xl">Research assistant</h2>
+          <p class="mt-1 text-sm text-stone-500">Answers are grounded in your saved records.</p>
+        </div>
+        <div id="chat-messages" class="flex-1 space-y-4 overflow-y-auto bg-[#fbfaf7] p-4" aria-live="polite">
+          <div class="max-w-[92%] rounded-2xl rounded-tl-sm border border-archive-line bg-white p-3.5 text-sm leading-6 text-stone-700" dir="auto">
+            Ask about a person, family connection, place, or record in your archive.
+          </div>
+        </div>
+        <form id="chat-form" class="border-t border-archive-line p-4">
+          <label for="chat-message" class="sr-only">Ask a research question</label>
+          <textarea
+            id="chat-message"
+            rows="2"
+            required
+            placeholder="Ask a question about your records…"
+            class="w-full resize-none rounded-xl border border-archive-line px-3 py-2.5 text-sm outline-none placeholder:text-stone-400 focus:border-archive-olive focus:ring-2 focus:ring-archive-olive/15"
+          ></textarea>
+          <div class="mt-2 flex items-center justify-between gap-2">
+            <span id="chat-status" class="text-xs text-stone-500" role="status"></span>
+            <button
+              id="chat-submit"
+              type="submit"
+              class="rounded-lg bg-archive-ink px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              Send
+            </button>
+          </div>
+        </form>
+      </aside>
+    </main>
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>
